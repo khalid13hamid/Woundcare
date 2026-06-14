@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Wound Care Appointment System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        input, button {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        button.delete {
+            background: red;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Wound Care Appointment System</h2>
+
+<input type="text" id="patientName" placeholder="Patient Name">
+<input type="text" id="phone" placeholder="Phone Number">
+<input type="date" id="appointmentDate">
+<button onclick="addAppointment()">Book Appointment</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>Patient</th>
+            <th>Phone</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="appointmentTable"></tbody>
+</table>
+
+<script>
+
+let appointments =
+JSON.parse(localStorage.getItem("appointments")) || [];
+
+function saveData() {
+    localStorage.setItem(
+        "appointments",
+        JSON.stringify(appointments)
+    );
+}
+
+function addAppointment() {
+
+    const patient =
+    document.getElementById("patientName").value;
+
+    const phone =
+    document.getElementById("phone").value;
+
+    const date =
+    document.getElementById("appointmentDate").value;
+
+    if (!patient || !phone || !date) {
+        alert("Please complete all fields");
+        return;
+    }
+
+    appointments.push({
+        patient,
+        phone,
+        date
+    });
+
+    saveData();
+    displayAppointments();
+
+    document.getElementById("patientName").value = "";
+    document.getElementById("phone").value = "";
+    document.getElementById("appointmentDate").value = "";
+}
+
+function deleteAppointment(index) {
+    appointments.splice(index, 1);
+    saveData();
+    displayAppointments();
+}
+
+function displayAppointments() {
+
+    const table =
+    document.getElementById("appointmentTable");
+
+    table.innerHTML = "";
+
+    appointments.forEach((appt, index) => {
+
+        table.innerHTML += `
+            <tr>
+                <td>${appt.patient}</td>
+                <td>${appt.phone}</td>
+                <td>${appt.date}</td>
+                <td>
+                    <button class="delete"
+                    onclick="deleteAppointment(${index})">
+                    Delete
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+displayAppointments();
+
+</script>
+
+</body>
+</html>
